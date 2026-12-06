@@ -1,0 +1,24 @@
+{
+  "name": "Spotify Refresh Token Generator",
+  "description": "Web-based Spotify OAuth 2.0 Refresh Token Generator with zero server-side credential storage.",
+  "repository": "https://github.com/SahooShuvranshu/Spotify-Refresh-Token-Generator",
+  "logo": "https://storage.googleapis.com/pr-newsroom-wp/1/2018/11/Spotify_Logo_RGB_Green.png",
+  "keywords": ["spotify", "oauth", "refresh-token", "generator", "flask"],
+  "env": {
+    "REDIRECT_URI": {
+      "description": "Optional explicit OAuth callback URL (auto-detected from request host if omitted).",
+      "required": false
+    }
+  },
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "free"
+    }
+  },
+  "buildpacks": [
+    {
+      "url": "heroku/python"
+    }
+  ]
+}
