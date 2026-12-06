@@ -1,9 +1,13 @@
 <div align="center">
 
+<img src="static/logo.svg" width="96" alt="Spotify Refresh Token Generator Logo" />
+
 # 🎵 Spotify Refresh Token Generator
 
 **Zero-storage Flask web app to generate Spotify OAuth 2.0 refresh tokens in seconds.**  
 Official companion utility for **[Music Status Banner](https://github.com/SahooShuvranshu/Music-Status-Banner)** &amp; custom Spotify Web API integrations.
+
+🌐 **Live Hosted App:** [spotify-refresh-token-generator.onrender.com](https://spotify-refresh-token-generator.onrender.com/)
 
 <p>
   <a href="#️-spotify-premium--api-limits">API Limits</a> •
@@ -24,6 +28,7 @@ Official companion utility for **[Music Status Banner](https://github.com/SahooS
 [![Railway](https://img.shields.io/badge/Railway-Ready-0B0D0E?style=for-the-badge&logo=railway&logoColor=white)](railway.json)
 
 <!-- Project & Community Stats -->
+[![Live App](https://img.shields.io/badge/Live%20App-Open%20Generator-1DB954?style=for-the-badge&logo=render&logoColor=white)](https://spotify-refresh-token-generator.onrender.com/)
 [![Music Status Banner](https://img.shields.io/badge/Companion-Music%20Status%20Banner-1DB954?style=for-the-badge&logo=spotify&logoColor=white)](https://github.com/SahooShuvranshu/Music-Status-Banner)
 [![CI](https://img.shields.io/github/actions/workflow/status/SahooShuvranshu/Spotify-Refresh-Token-Generator/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/SahooShuvranshu/Spotify-Refresh-Token-Generator/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-success?style=for-the-badge)](https://opensource.org/licenses/MIT)
@@ -185,6 +190,8 @@ See [`.env.example`](.env.example):
 ```text
 Spotify-Refresh-Token-Generator/
 ├── .github/workflows/ci.yml   # Ruff, Mypy (--strict), and unittest CI
+├── static/
+│   └── logo.svg               # Spotify Refresh Token Generator SVG logo & favicon
 ├── templates/
 │   ├── index.html             # Liquid Glass setup, API limits notice & scope selector
 │   └── callback.html          # Token exchange, error view & .env / JSON export
@@ -215,18 +222,32 @@ Spotify-Refresh-Token-Generator/
 
 ---
 
-## 🤝 Contributing &amp; Community
-
-Contributions are welcome! Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) before opening a pull request.
-
-```bash
-ruff check app.py test_app.py
-mypy app.py test_app.py
-python -m unittest discover -s . -p "test_*.py" -v
-```
+## 🌟 Star History
 
 <div align="center">
 
-Built with ❤️ for **[Music Status Banner](https://github.com/SahooShuvranshu/Music-Status-Banner)** by **[SahooShuvranshu](https://github.com/SahooShuvranshu)**
+<a href="https://www.star-history.com/?repos=SahooShuvranshu%2FSpotify-Refresh-Token-Generator&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=SahooShuvranshu/Spotify-Refresh-Token-Generator&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=SahooShuvranshu/Spotify-Refresh-Token-Generator&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=SahooShuvranshu/Spotify-Refresh-Token-Generator&type=date&legend=top-left" />
+ </picture>
+</a>
 
+</div>
+
+---
+
+## 🤝 Community &amp; Support
+
+- **Live App**: [spotify-refresh-token-generator.onrender.com](https://spotify-refresh-token-generator.onrender.com/)
+- **Companion Project**: [Music Status Banner](https://github.com/SahooShuvranshu/Music-Status-Banner)
+- **Email**: [contact@sahooshuvranshu.is-a.dev](mailto:contact@sahooshuvranshu.is-a.dev)
+- **Discord**: [Join Community Server](https://discord.gg/EdbUJHNv9J)
+- **Issues**: [Report a Bug or Request a Feature](https://github.com/SahooShuvranshu/Spotify-Refresh-Token-Generator/issues)
+- **Contribute**: Read [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
+
+<div align="center">
+  <p>&copy; 2026 SahooShuvranshu. Licensed under the MIT License.</p>
+  <p><i>Independent Open Source Project. Not affiliated with Spotify AB.</i></p>
 </div>
