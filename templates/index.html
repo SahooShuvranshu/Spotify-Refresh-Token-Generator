@@ -4,9 +4,107 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#050507">
-    <meta name="description" content="Zero-storage OAuth 2.0 Refresh Token Generator for Music Status Banner and Spotify Web API integrations.">
     <title>Spotify Refresh Token Generator — Music Status Banner</title>
-    <link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+    <meta name="description" content="Free, zero-storage Spotify OAuth 2.0 Refresh Token Generator with Liquid Glass UI, CSRF state protection, and custom scopes. Built as the official companion for Music Status Banner.">
+    <meta name="keywords" content="spotify refresh token generator, spotify oauth2 token, music status banner, spotify api credentials, spotify currently playing token, spotify developer token">
+    <meta name="author" content="SahooShuvranshu">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://spotify-refresh-token-generator.onrender.com/">
+
+    <!-- Favicon & App Icons -->
+    <link rel="icon" type="image/png" sizes="512x512" href="/static/logo.png">
+    <link rel="apple-touch-icon" href="/static/logo.png">
+
+    <!-- Open Graph / Social Preview -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Spotify Refresh Token Generator">
+    <meta property="og:title" content="Spotify Refresh Token Generator — Music Status Banner">
+    <meta property="og:description" content="Zero-storage Flask web app to generate Spotify OAuth 2.0 refresh tokens in seconds with CSRF protection, custom scopes, and .env/JSON export.">
+    <meta property="og:url" content="https://spotify-refresh-token-generator.onrender.com/">
+    <meta property="og:image" content="https://spotify-refresh-token-generator.onrender.com/static/og-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Spotify Refresh Token Generator — Zero-Storage OAuth 2.0 Companion for Music Status Banner">
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Spotify Refresh Token Generator — Music Status Banner">
+    <meta name="twitter:description" content="Generate Spotify OAuth 2.0 refresh tokens in seconds with zero server-side storage. Official companion for Music Status Banner.">
+    <meta name="twitter:image" content="https://spotify-refresh-token-generator.onrender.com/static/og-card.png">
+    <meta name="twitter:image:alt" content="Spotify Refresh Token Generator — Liquid Glass UI Preview Card">
+
+    <!-- GEO & AEO Structured Data (Schema.org WebApplication + FAQPage) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "name": "Spotify Refresh Token Generator",
+          "url": "https://spotify-refresh-token-generator.onrender.com/",
+          "applicationCategory": "DeveloperApplication",
+          "operatingSystem": "All",
+          "isAccessibleForFree": true,
+          "description": "Zero-storage OAuth 2.0 web utility to generate Spotify refresh tokens for Music Status Banner and custom Spotify Web API applications.",
+          "image": "https://spotify-refresh-token-generator.onrender.com/static/og-card.png",
+          "author": {
+            "@type": "Person",
+            "name": "SahooShuvranshu",
+            "url": "https://github.com/SahooShuvranshu"
+          },
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "featureList": [
+            "Zero server-side credential storage",
+            "OAuth 2.0 CSRF state cookie protection",
+            "Customizable Spotify Web API scopes",
+            "One-click .env and JSON token export",
+            "Companion setup for Music Status Banner"
+          ]
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "How do I generate a Spotify OAuth 2.0 refresh token?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Create an app in the Spotify Developer Dashboard, add the displayed /callback Redirect URI, enter your Client ID and Client Secret, select your scopes, authorize with Spotify, and exchange the returned code for your permanent refresh token."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Are my Spotify Client ID and Client Secret stored on the server?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. Credentials are kept strictly in temporary browser sessionStorage during the OAuth redirect and are cleared immediately after token exchange. Nothing is logged or persisted on the server."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Do I need Spotify Premium or a Developer App, and what are the API limits?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Spotify restricts free developer API access for many accounts and limits new Development Mode apps to 25 allowlisted users. Spotify Premium is required for playback-control and device endpoints. If restricted, Music Status Banner supports ListenBrainz as a 100% free, keyless alternative."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How do I use the generated refresh token with Music Status Banner?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Copy the generated SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, and SPOTIFY_REFRESH_TOKEN using the one-click .env exporter and paste them into your Music Status Banner environment variables."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
     <style>
         :root {
             color-scheme: dark;
@@ -727,7 +825,7 @@
         <div class="nav-wrap">
             <nav class="topbar" aria-label="Primary navigation">
                 <a class="brand" href="/">
-                    <img src="/static/logo.svg" width="26" height="26" alt="Spotify Refresh Token Generator Logo" style="border-radius:7px;flex-shrink:0;">
+                    <img src="/static/logo.png" width="26" height="26" alt="Spotify Refresh Token Generator Logo" style="border-radius:7px;flex-shrink:0;">
                     <span class="brand-name">Spotify Token Generator</span>
                 </a>
                 <div class="nav-links">

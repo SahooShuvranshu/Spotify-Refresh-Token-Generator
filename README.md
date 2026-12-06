@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="static/logo.svg" width="96" alt="Spotify Refresh Token Generator Logo" />
+<img src="static/logo.png" width="96" alt="Spotify Refresh Token Generator Logo" />
 
 # 🎵 Spotify Refresh Token Generator
 
@@ -191,7 +191,8 @@ See [`.env.example`](.env.example):
 Spotify-Refresh-Token-Generator/
 ├── .github/workflows/ci.yml   # Ruff, Mypy (--strict), and unittest CI
 ├── static/
-│   └── logo.svg               # Spotify Refresh Token Generator SVG logo & favicon
+│   ├── logo.png               # Cropped 512x512 Liquid Glass app logo & favicon
+│   └── og-card.png            # 1200x630 Open Graph & Twitter preview card
 ├── templates/
 │   ├── index.html             # Liquid Glass setup, API limits notice & scope selector
 │   └── callback.html          # Token exchange, error view & .env / JSON export

@@ -32,6 +32,15 @@ class TokenGeneratorTests(unittest.TestCase):
         self.assertIsInstance(data, dict)
         self.assertEqual(data["status"], "ok")
 
+    def test_seo_endpoints_robots_and_sitemap(self) -> None:
+        robots = self.client.get("/robots.txt", base_url="https://tokens.example.com")
+        self.assertEqual(robots.status_code, 200)
+        self.assertIn("Sitemap: https://tokens.example.com/sitemap.xml", robots.get_data(as_text=True))
+
+        sitemap = self.client.get("/sitemap.xml", base_url="https://tokens.example.com")
+        self.assertEqual(sitemap.status_code, 200)
+        self.assertIn("<loc>https://tokens.example.com/</loc>", sitemap.get_data(as_text=True))
+
     def test_start_requires_client_id(self) -> None:
         resp = self.client.post("/start", json={"client_id": "   "})
         self.assertEqual(resp.status_code, 400)

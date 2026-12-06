@@ -293,6 +293,38 @@ def health() -> tuple[Response, int]:
     return jsonify({"status": "ok", "service": "spotify-refresh-token-generator"}), 200
 
 
+@app.route("/robots.txt")
+def robots_txt() -> Response:
+    """Serve robots.txt allowing indexation of the landing page only."""
+    base_url = request.url_root.rstrip("/")
+    content = (
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Disallow: /callback\n"
+        "Disallow: /start\n"
+        "Disallow: /exchange\n"
+        f"Sitemap: {base_url}/sitemap.xml\n"
+    )
+    return Response(content, mimetype="text/plain")
+
+
+@app.route("/sitemap.xml")
+def sitemap_xml() -> Response:
+    """Serve sitemap.xml for search and generative engines."""
+    base_url = request.url_root.rstrip("/")
+    content = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        "  <url>\n"
+        f"    <loc>{base_url}/</loc>\n"
+        "    <changefreq>weekly</changefreq>\n"
+        "    <priority>1.0</priority>\n"
+        "  </url>\n"
+        "</urlset>\n"
+    )
+    return Response(content, mimetype="application/xml")
+
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "5000"))
     debug_mode = os.environ.get("FLASK_DEBUG", "false").lower() == "true"
