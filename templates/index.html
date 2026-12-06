@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#050507">
+    <meta name="description" content="Zero-storage OAuth 2.0 Refresh Token Generator for Music Status Banner and Spotify Web API integrations.">
+    <title>Spotify Refresh Token Generator — Music Status Banner</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #050507;
+            --glass: rgba(18, 18, 22, 0.64);
+            --glass-strong: rgba(24, 24, 30, 0.78);
+            --glass-dark: rgba(9, 9, 12, 0.76);
+            --rim: rgba(255, 255, 255, 0.13);
+            --rim-bright: rgba(255, 255, 255, 0.28);
+            --text: #fafafa;
+            --muted: #a1a1aa;
+            --subtle: #71717a;
+            --accent: #1db954;
+            --accent-bright: #1ed760;
+            --accent-soft: rgba(29, 185, 84, 0.15);
+            --warn: #ffd60a;
+            --warn-soft: rgba(255, 214, 10, 0.11);
+            --danger: #f87171;
+            --danger-soft: rgba(248, 113, 113, 0.14);
+            --r-xl: 28px;
+            --r-lg: 20px;
+            --r-md: 14px;
+            --r-sm: 10px;
+            --blur: blur(36px) saturate(160%);
+            --shadow: 0 30px 70px rgba(0, 0, 0, 0.65);
+            --ease: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+            --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+            --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            overflow-x: clip;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.55;
+            min-height: 100vh;
+            overflow-x: clip;
+            -webkit-font-smoothing: antialiased;
+            padding: 16px 16px 48px;
+        }
+
+        /* Liquid Glass Ambient Backdrop */
+        .ambient {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 80% 50% at 50% -15%, rgba(29, 185, 84, 0.15), transparent 70%),
+                radial-gradient(circle at 50% 110%, rgba(113, 113, 122, 0.16), transparent 60%);
+        }
+
+        .ambient-grid {
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+            background-size: 32px 32px;
+            mask-image: radial-gradient(ellipse 75% 65% at 50% 25%, #000 20%, transparent 80%);
+            -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 25%, #000 20%, transparent 80%);
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(110px);
+            animation: drift 20s ease-in-out infinite alternate;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(29, 185, 84, 0.22), transparent 70%);
+            top: -170px;
+            left: -120px;
+        }
+
+        .orb-2 {
+            width: 520px;
+            height: 520px;
+            background: radial-gradient(circle, rgba(161, 161, 170, 0.14), transparent 70%);
+            top: 20%;
+            right: -180px;
+            animation-delay: -7s;
+        }
+
+        .orb-3 {
+            width: 440px;
+            height: 440px;
+            background: radial-gradient(circle, rgba(29, 185, 84, 0.12), transparent 70%);
+            bottom: -140px;
+            left: 25%;
+            animation-delay: -13s;
+        }
+
+        @keyframes drift {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(28px, -20px) scale(1.06); }
+        }
+
+        .shell {
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        /* Floating Apple Pill Navbar */
+        .nav-wrap {
+            position: sticky;
+            top: 14px;
+            z-index: 100;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 14px 10px 16px;
+            background: var(--glass);
+            backdrop-filter: var(--blur);
+            -webkit-backdrop-filter: var(--blur);
+            border: 1px solid var(--rim);
+            border-radius: 999px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            text-decoration: none;
+            color: var(--text);
+        }
+
+        .brand svg {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .brand-name {
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: -0.015em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .pill-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--rim);
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 500;
+            transition: var(--ease);
+        }
+
+        .pill-link:hover {
+            color: var(--text);
+            border-color: var(--rim-bright);
+            background: rgba(255, 255, 255, 0.11);
+        }
+
+        .pill-link.accent {
+            color: var(--accent-bright);
+            border-color: rgba(29, 185, 84, 0.35);
+            background: var(--accent-soft);
+        }
+
+        /* Main Glass Card */
+        .card {
+            background: var(--glass);
+            backdrop-filter: var(--blur);
+            -webkit-backdrop-filter: var(--blur);
+            border: 1px solid var(--rim);
+            border-radius: var(--r-xl);
+            padding: 32px;
+            box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 13px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            border: 1px solid rgba(29, 185, 84, 0.35);
+            color: var(--accent-bright);
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+
+        .badge-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent-bright);
+            box-shadow: 0 0 10px var(--accent);
+        }
+
+        h1 {
+            font-size: clamp(24px, 4.5vw, 34px);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1.15;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 14.5px;
+            max-width: 540px;
+            margin: 0 auto;
+        }
+
+        .subtitle a {
+            color: var(--accent-bright);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .subtitle a:hover {
+            text-decoration: underline;
+        }
+
+        /* Stepper */
+        .stepper {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 22px;
+        }
+
+        .stepper-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 12px;
+            border-radius: var(--r-md);
+            background: var(--glass-dark);
+            border: 1px solid var(--rim);
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .stepper-item.active {
+            border-color: rgba(29, 185, 84, 0.45);
+            color: var(--text);
+            background: rgba(29, 185, 84, 0.08);
+        }
+
+        .stepper-num {
+            width: 22px;
+            height: 22px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 11px;
+            flex-shrink: 0;
+        }
+
+        .stepper-item.active .stepper-num {
+            background: var(--accent);
+            color: #031107;
+        }
+
+        /* API & Premium Notice */
+        .notice-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 15px 17px;
+            border-radius: var(--r-lg);
+            background: var(--warn-soft);
+            border: 1px solid rgba(255, 214, 10, 0.3);
+            margin-bottom: 18px;
+            font-size: 13px;
+            color: #e4e4e7;
+            line-height: 1.55;
+        }
+
+        .notice-card svg {
+            width: 19px;
+            height: 19px;
+            color: var(--warn);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .notice-card strong {
+            color: var(--warn);
+        }
+
+        .notice-card a {
+            color: var(--accent-bright);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .notice-card a:hover {
+            text-decoration: underline;
+        }
+
+        /* Glass Step Panels */
+        .step {
+            background: var(--glass-strong);
+            border: 1px solid var(--rim);
+            border-radius: var(--r-lg);
+            padding: 22px;
+            margin-bottom: 16px;
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .step-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .step-num {
+            width: 28px;
+            height: 28px;
+            border-radius: 999px;
+            background: var(--accent);
+            color: #031107;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .step-title {
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        .step-desc {
+            color: var(--muted);
+            font-size: 13.5px;
+            margin-bottom: 14px;
+        }
+
+        .uri-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--glass-dark);
+            border: 1px solid var(--rim);
+            border-radius: var(--r-sm);
+            padding: 11px 13px;
+            margin-bottom: 14px;
+        }
+
+        .uri-text {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--accent-bright);
+            word-break: break-all;
+            min-width: 0;
+        }
+
+        .btn-mini {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--rim);
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--ease);
+            flex-shrink: 0;
+        }
+
+        .btn-mini:hover {
+            background: var(--accent-soft);
+            border-color: rgba(29, 185, 84, 0.45);
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: var(--r-sm);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--rim);
+            color: var(--text);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: var(--ease);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--rim-bright);
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--muted);
+            margin-bottom: 7px;
+        }
+
+        .input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px 14px;
+            background: var(--glass-dark);
+            border: 1px solid var(--rim);
+            border-radius: var(--r-sm);
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 13px;
+            transition: var(--ease);
+        }
+
+        .input-wrap input {
+            padding-right: 44px;
+        }
+
+        input::placeholder {
+            color: var(--subtle);
+            font-family: var(--font-sans);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: rgba(29, 185, 84, 0.65);
+            box-shadow: 0 0 0 3px rgba(29, 185, 84, 0.16);
+        }
+
+        .toggle-vis {
+            position: absolute;
+            right: 10px;
+            background: transparent;
+            border: none;
+            color: var(--subtle);
+            cursor: pointer;
+            padding: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+        }
+
+        .toggle-vis:hover {
+            color: var(--text);
+        }
+
+        .scopes-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .scope-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: var(--glass-dark);
+            border: 1px solid var(--rim);
+            color: var(--muted);
+            font-size: 12px;
+            cursor: pointer;
+            user-select: none;
+            transition: var(--ease);
+        }
+
+        .scope-chip input {
+            display: none;
+        }
+
+        .scope-chip.active {
+            background: var(--accent-soft);
+            border-color: rgba(29, 185, 84, 0.5);
+            color: var(--accent-bright);
+        }
+
+        .scope-preview {
+            margin-top: 10px;
+            padding: 8px 11px;
+            border-radius: 8px;
+            background: var(--glass-dark);
+            border: 1px solid var(--rim);
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--subtle);
+            word-break: break-all;
+        }
+
+        .btn-primary {
+            width: 100%;
+            margin-top: 10px;
+            padding: 13px 18px;
+            border: none;
+            border-radius: var(--r-md);
+            background: linear-gradient(135deg, var(--accent) 0%, #16a34a 100%);
+            color: #031107;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: var(--ease);
+            box-shadow: 0 10px 28px rgba(29, 185, 84, 0.28);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 32px rgba(29, 185, 84, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .privacy-box {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: var(--r-md);
+            background: rgba(29, 185, 84, 0.08);
+            border: 1px solid rgba(29, 185, 84, 0.22);
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .privacy-box svg {
+            width: 18px;
+            height: 18px;
+            color: var(--accent-bright);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .alert {
+            display: none;
+            padding: 12px 14px;
+            border-radius: var(--r-sm);
+            background: var(--danger-soft);
+            border: 1px solid rgba(248, 113, 113, 0.35);
+            color: #fecaca;
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(3, 17, 7, 0.25);
+            border-top-color: #031107;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+
+        .loading .spinner {
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%) translateY(16px);
+            padding: 9px 16px;
+            border-radius: 999px;
+            background: var(--glass-strong);
+            backdrop-filter: var(--blur);
+            border: 1px solid rgba(29, 185, 84, 0.45);
+            color: var(--accent-bright);
+            font-size: 12.5px;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--ease);
+            z-index: 200;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .footer {
+            text-align: center;
+            color: var(--subtle);
+            font-size: 12.5px;
+            padding-top: 4px;
+        }
+
+        .footer a {
+            color: var(--muted);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            color: var(--accent-bright);
+        }
+
+        @media (max-width: 560px) {
+            .card {
+                padding: 20px 16px;
+            }
+            .stepper {
+                grid-template-columns: 1fr;
+            }
+            .step {
+                padding: 16px;
+            }
+            .uri-box {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .btn-mini {
+                justify-content: center;
+            }
+            .pill-link.hide-mobile {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient" aria-hidden="true">
+        <div class="ambient-grid"></div>
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <main class="shell">
+        <div class="nav-wrap">
+            <nav class="topbar" aria-label="Primary navigation">
+                <a class="brand" href="/">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <circle cx="12" cy="12" r="11" fill="#1DB954"/>
+                        <path d="M16.9 10.6c-2.9-1.7-7.7-1.9-10.5-1-.4.1-.9-.1-1-.5-.1-.4.1-.9.5-1 3.2-1 8.5-.8 11.8 1.2.4.2.5.7.3 1.1-.2.3-.7.4-1.1.2zm-.1 2.9c-.2.3-.6.4-.9.2-2.4-1.5-6.1-1.9-8.9-1-.4.1-.8-.1-.9-.5-.1-.4.1-.8.5-.9 3.3-1 7.3-.5 10.1 1.2.3.2.4.7.1 1zm-1.1 2.8c-.2.3-.5.3-.8.2-2.1-1.3-4.8-1.6-7.9-.9-.3.1-.6-.1-.7-.4-.1-.3.1-.6.4-.7 3.4-.8 6.4-.4 8.8 1 .3.2.4.5.2.8z" fill="#050507"/>
+                    </svg>
+                    <span class="brand-name">Spotify Token Generator</span>
+                </a>
+                <div class="nav-links">
+                    <a class="pill-link accent hide-mobile" href="https://music-status-banner.vercel.app/about" target="_blank" rel="noopener noreferrer">
+                        Music Status Banner ↗
+                    </a>
+                    <a class="pill-link" href="https://github.com/SahooShuvranshu/Spotify-Refresh-Token-Generator" target="_blank" rel="noopener noreferrer">
+                        GitHub
+                    </a>
+                </div>
+            </nav>
+        </div>
+
+        <section class="card">
+            <header class="hero">
+                <div class="badge">
+                    <span class="badge-dot"></span>
+                    OAuth 2.0 • Companion for Music Status Banner
+                </div>
+                <h1>Spotify Refresh Token Generator</h1>
+                <p class="subtitle">
+                    Generate a long-lived Spotify OAuth refresh token in seconds for
+                    <a href="https://github.com/SahooShuvranshu/Music-Status-Banner" target="_blank" rel="noopener noreferrer">Music Status Banner</a>
+                    and custom Spotify Web API widgets.
+                </p>
+            </header>
+
+            <div class="stepper" aria-label="Setup steps">
+                <div class="stepper-item active">
+                    <span class="stepper-num">1</span>
+                    <span>Configure App</span>
+                </div>
+                <div class="stepper-item active">
+                    <span class="stepper-num">2</span>
+                    <span>Authorize</span>
+                </div>
+                <div class="stepper-item">
+                    <span class="stepper-num">3</span>
+                    <span>Export Tokens</span>
+                </div>
+            </div>
+
+            <div class="notice-card" role="note">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                <div>
+                    <strong>Spotify Premium &amp; API Limits:</strong> Spotify restricts free developer API access for many accounts and new apps, enforces Development Mode user allowlists (up to 25 users), and requires <strong>Spotify Premium</strong> for playback-control/device endpoints. If your account is restricted, <a href="https://github.com/SahooShuvranshu/Music-Status-Banner" target="_blank" rel="noopener noreferrer">Music Status Banner</a> supports <strong>ListenBrainz</strong> as a 100% free, keyless alternative.
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-header">
+                    <div class="step-left">
+                        <span class="step-num">1</span>
+                        <h2 class="step-title">Configure Spotify App</h2>
+                    </div>
+                </div>
+                <p class="step-desc">
+                    Create an app in the Spotify Developer Dashboard and add this exact Redirect URI under <strong>Settings → Redirect URIs</strong>:
+                </p>
+                <div class="uri-box">
+                    <code class="uri-text" id="redirectUri">{{ redirect_uri }}</code>
+                    <button type="button" class="btn-mini" id="copyUriBtn" onclick="copyRedirectUri()">Copy URI</button>
+                </div>
+                <a href="https://developer.spotify.com/dashboard/create" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+                    Open Spotify Developer Dashboard ↗
+                </a>
+            </div>
+
+            <div class="step">
+                <div class="step-header">
+                    <div class="step-left">
+                        <span class="step-num">2</span>
+                        <h2 class="step-title">Credentials &amp; OAuth Scopes</h2>
+                    </div>
+                </div>
+                <form id="authForm" onsubmit="startAuth(event)" novalidate>
+                    <div class="input-group">
+                        <label for="clientId">Client ID</label>
+                        <input type="text" id="clientId" autocomplete="off" spellcheck="false" placeholder="e.g. 4a8f9c2d..." required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="clientSecret">Client Secret</label>
+                        <div class="input-wrap">
+                            <input type="password" id="clientSecret" autocomplete="off" spellcheck="false" placeholder="Paste your Client Secret" required>
+                            <button type="button" class="toggle-vis" id="toggleSecret" aria-label="Toggle Client Secret visibility" onclick="toggleSecretVisibility()">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                    <circle cx="12" cy="12" r="3"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>OAuth Scopes (pre-selected for Music Status Banner)</label>
+                        <div class="scopes-grid" id="scopesGrid">
+                            {% for scope in available_scopes %}
+                            {% set is_default = scope.id in default_scopes %}
+                            <label class="scope-chip {% if is_default %}active{% endif %}" title="{{ scope.description }}">
+                                <input type="checkbox" name="scopes" value="{{ scope.id }}" {% if is_default %}checked{% endif %} onchange="onScopeToggle(this)">
+                                <span>{{ scope.label }}</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                        <div class="scope-preview" id="scopePreview"></div>
+                    </div>
+
+                    <button type="submit" class="btn-primary" id="submitBtn">
+                        <span class="spinner" aria-hidden="true"></span>
+                        <span id="submitLabel">Authorize with Spotify</span>
+                    </button>
+
+                    <div class="alert" id="formAlert" role="alert"></div>
+                </form>
+            </div>
+
+            <div class="privacy-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                <div>
+                    <strong>Privacy First:</strong> Your Client ID and Secret stay in temporary browser <code>sessionStorage</code> and are cleared immediately after token exchange. Nothing is logged or stored on this server.
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            Built for <a href="https://github.com/SahooShuvranshu/Music-Status-Banner" target="_blank" rel="noopener noreferrer">Music Status Banner</a> • <a href="https://github.com/SahooShuvranshu" target="_blank" rel="noopener noreferrer">SahooShuvranshu</a>
+        </footer>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        function showAlert(message) {
+            const alertBox = document.getElementById('formAlert');
+            alertBox.textContent = message;
+            alertBox.classList.add('show');
+        }
+
+        function clearAlert() {
+            const alertBox = document.getElementById('formAlert');
+            alertBox.textContent = '';
+            alertBox.classList.remove('show');
+        }
+
+        function updateScopePreview() {
+            const selected = Array.from(document.querySelectorAll('input[name="scopes"]:checked')).map((el) => el.value);
+            document.getElementById('scopePreview').textContent =
+                'scope=' + (selected.length ? selected.join(' ') : 'user-read-currently-playing user-read-recently-played');
+        }
+
+        function onScopeToggle(checkbox) {
+            checkbox.parentElement.classList.toggle('active', checkbox.checked);
+            updateScopePreview();
+        }
+
+        updateScopePreview();
+
+        async function copyRedirectUri() {
+            const uri = document.getElementById('redirectUri').textContent.trim();
+            const btn = document.getElementById('copyUriBtn');
+            try {
+                await navigator.clipboard.writeText(uri);
+                btn.textContent = 'Copied!';
+                showToast('Redirect URI copied to clipboard');
+                setTimeout(() => { btn.textContent = 'Copy URI'; }, 1800);
+            } catch {
+                showAlert('Unable to copy automatically. Please copy the URI manually.');
+            }
+        }
+
+        function toggleSecretVisibility() {
+            const input = document.getElementById('clientSecret');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        async function startAuth(event) {
+            event.preventDefault();
+            clearAlert();
+
+            const clientId = document.getElementById('clientId').value.trim();
+            const clientSecret = document.getElementById('clientSecret').value.trim();
+
+            if (!clientId || !clientSecret) {
+                showAlert('Please enter both your Spotify Client ID and Client Secret.');
+                return;
+            }
+
+            const selectedScopes = Array.from(
+                document.querySelectorAll('input[name="scopes"]:checked')
+            ).map((el) => el.value);
+
+            sessionStorage.setItem('spotify_client_id', clientId);
+            sessionStorage.setItem('spotify_client_secret', clientSecret);
+
+            const btn = document.getElementById('submitBtn');
+            const label = document.getElementById('submitLabel');
+            btn.disabled = true;
+            btn.classList.add('loading');
+            label.textContent = 'Redirecting to Spotify...';
+
+            try {
+                const response = await fetch('/start', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        client_id: clientId,
+                        scopes: selectedScopes
+                    })
+                });
+                const data = await response.json();
+
+                if (response.ok && data.auth_url) {
+                    window.location.href = data.auth_url;
+                    return;
+                }
+                showAlert(data.error || 'Failed to initiate Spotify authorization.');
+            } catch (err) {
+                showAlert('Network error: ' + err.message);
+            }
+
+            btn.disabled = false;
+            btn.classList.remove('loading');
+            label.textContent = 'Authorize with Spotify';
+        }
+    </script>
+</body>
+</html>
